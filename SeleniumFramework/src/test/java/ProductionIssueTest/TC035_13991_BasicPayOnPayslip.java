@@ -111,7 +111,6 @@ public class TC035_13991_BasicPayOnPayslip extends TestBase{
 
 		payroll.Click_PayrollDashboard();
 
-         
          employee.clickEmployeeName();
          employee.clickViewAdditionDeduction();
  		pages.Recurring recurring = new pages.Recurring(driver);

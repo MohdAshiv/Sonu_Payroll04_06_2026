@@ -16,7 +16,7 @@ public class TC797_DashBoardPayrollPage  extends TestBase{
 	public void TC01validateEmployeeRecordsOnDashBoard() throws Exception {
 
 		sTestCaseID = "TC797";
-		Sheet = "Sheet6";
+	Sheet = "Sheet6";
 		data = ExcelData.toReadExcelData(sTestCaseID, Sheet);
 
 		pages.loginpage4  loginpage = new pages.loginpage4(driver);

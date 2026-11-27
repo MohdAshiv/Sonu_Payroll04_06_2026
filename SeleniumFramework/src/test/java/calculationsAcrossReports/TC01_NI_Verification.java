@@ -159,7 +159,7 @@ public class TC01_NI_Verification extends TestBase{
 		pages.reports report= new   pages.reports(driver);
 		report.Click__Reports_();
 		report.Click_Individual_Employee_Pay_Scheduleclick();
-		verify.verifyCapturedData("//*[@class='table-responsive']/div/table/tbody/tr[position()>1 and position()<last()]","//*[@class='table-responsive']/div/table/tbody/tr[position() < last()]/td[8]","//*[@class='table-responsive']/div/table/tbody/tr[position() < last()]/td[13]");
+		verify.verifyCapturedData("//*[@class='table-responsive']/div/table/tbody/tr[position()>1 and position()<last()]","//*[@class='table-responsive']/div/table/tbody/tr[position() < last()]/td[9]","//*[@class='table-responsive']/div/table/tbody/tr[position() < last()]/td[14]");
 
 }
 	
@@ -186,17 +186,27 @@ public class TC01_NI_Verification extends TestBase{
 		pages.OpenClient OpenClient = new pages.OpenClient(driver);
 
 		OpenClient.Click_ClientsClick();
-		OpenClient.Enter_EnterClientName2();
+		OpenClient.Enter_EnterClientName("gBBsMfhje");
 		OpenClient.Click_ClickSearch();
 		OpenClient.Click_ClickClient();
+		
 		
 		PayrollDashboardPage.VerifyData verify= new PayrollDashboardPage.VerifyData(driver);
 
 		verify.captureDashboardNI("Monthly");
+		verify.captureIncomeTax("Monthly");
+		verify.capturePension("Monthly", "QUALIFYING","NET_PAY");		
+		verify.captureNetPay();		
+
 		pages.reports report= new   pages.reports(driver);
 		report.Click__Reports_();
 		report.Click_Payslipsclick();
-		verify.verifyCapturedData("//*[@id='tblReportData']//tbody/tr",".//td[6]",".//td[10]");
+		verify.verifyCapturedData("//*[@id='tblReportData']//tbody/tr",".//td[6]",".//td[11]");
+		verify.deleteAllPDFFiles();
+		verify.clickPDFAndWaitForDownload();
+		verify.verifyNIFromPDF1("Testing Employee");
+
+	
 	}
 	
 	@Test(priority=3)
@@ -379,7 +389,7 @@ public class TC01_NI_Verification extends TestBase{
 		report.Click__Reports_();
 
 		report.Click_PayElementReport();
-		verify.verifyCapturedData("//*[@id='tblPayElementBody']/tr","//*[@id='tblPayElementBody']/tr/td[6]","//*[@id='tblPayElementBody']/tr/td[7]");
+		verify.verifyCapturedData("//*[@id='tblPayElementBody']/tr","//*[@id='tblPayElementBody']/tr/td[7]","//*[@id='tblPayElementBody']/tr/td[8]");
 	}
 	
 	

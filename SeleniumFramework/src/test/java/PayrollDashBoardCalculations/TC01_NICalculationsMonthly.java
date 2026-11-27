@@ -49,7 +49,7 @@ public class TC01_NICalculationsMonthly extends TestBase {
 		OpenClient.Enter_EnterClientName2();
 		OpenClient.Click_ClickSearch();
 	
-		pages.AccountingPeriodSettingBK_FAInactive Bk= new 		pages.AccountingPeriodSettingBK_FAInactive(driver);
+		pages.AccountingPeriodSettingBK_FAInactive Bk= new pages.AccountingPeriodSettingBK_FAInactive(driver);
 		Bk.Click_BKEdit();
 		Bk.Select_services(data[86]);
 		Bk.Enter_CompanyAddressLine1(data[87]);

@@ -8,6 +8,8 @@ import org.openqa.selenium.firefox.FirefoxDriver;
 import io.github.bonigarcia.wdm.WebDriverManager;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CapabilityLoader
 {
@@ -59,10 +61,10 @@ public class CapabilityLoader
 
                 
               //  Download file to the folder
-            //   Map<String, Object> prefs = new HashMap<String, Object>();
+              Map<String, Object> prefs = new HashMap<String, Object>();
 
                
-             //   prefs.put("download.default_directory", System.getProperty("user.dir")+"\\SonuPDF\\"+"File");
+                prefs.put("download.default_directory", System.getProperty("user.dir")+"\\SonuPDF\\"+"File");
 
 
 //               prefs.put("download.default_directory", "E:\\LatestSeleniumFramework\\Sonu_Payroll_Selenium_New\\SeleniumFramework\\PdfFile");

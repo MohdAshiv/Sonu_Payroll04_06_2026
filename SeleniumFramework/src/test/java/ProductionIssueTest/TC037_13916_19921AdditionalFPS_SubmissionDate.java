@@ -248,7 +248,7 @@ public class TC037_13916_19921AdditionalFPS_SubmissionDate extends TestBase {
 			page.UntickEmployeeCCheckBox();
 			page.clickUndoBtn1();
 			page.SwithToDefault();
-	   payroll.SelecPeriodEndDate(data[10]);
+	payroll.SelecPeriodEndDate(data[10]);
 	
 	payroll.Run_Payroll();
 	filling.Click_gotoFilingManagement();

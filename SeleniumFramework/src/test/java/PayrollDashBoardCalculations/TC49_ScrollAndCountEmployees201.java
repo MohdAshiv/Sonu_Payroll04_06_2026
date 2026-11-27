@@ -70,7 +70,6 @@ public void TC02validateTotalRecordsOnDashboardAndRunPayrollwithOddNumber() thro
 	agentpage.Click_ClickSearch();
 	agentpage.Click_ClickAgent();
 	
-	
 	pages.OpenClient OpenClient = new pages.OpenClient(driver);		
 	OpenClient.Click_ClientsClick();
 	OpenClient.Enter_EnterClientName("ygHKVVzVn");

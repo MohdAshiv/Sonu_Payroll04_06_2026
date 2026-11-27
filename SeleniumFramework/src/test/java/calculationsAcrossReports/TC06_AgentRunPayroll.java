@@ -285,4 +285,91 @@ public class TC06_AgentRunPayroll extends TestBase {
 		verify.verifyCapturedNetPay("(//*[@class='table table-head-bg'])/tbody/tr[1]","(//*[@class='table table-head-bg'])/tbody/tr[1]/td[8]");
 
 	}
+	
+
+	@Test(priority=5, dependsOnMethods = "TC01_validateTaxPayment")
+	public void TC05validateNI() throws Exception {
+
+		sTestCaseID = "TC002";
+		Sheet = "calculationsAcrossReports";
+		data = ExcelData.toReadExcelData(sTestCaseID, Sheet);
+
+		pages.loginpage4  loginpage = new pages.loginpage4(driver);
+		loginpage.GoToUrl();	
+		loginpage.AssertUrl();
+		loginpage.Enter_EnterUsername(data[1]);
+		loginpage.Enter_Enterpassword(data[2]);
+		loginpage.Click_LoginButton();
+
+		pages.agentpage agentpage = new pages.agentpage(driver);
+		agentpage.Enter_SearchAgentName(data[3]);
+		agentpage.Click_ClickSearch();
+		agentpage.Click_ClickAgent();
+		
+		pages.OpenClient OpenClient = new pages.OpenClient(driver);
+
+		OpenClient.Click_ClientsClick();
+		OpenClient.Enter_EnterClientName2();
+		OpenClient.Click_ClickSearch();
+		OpenClient.Click_ClickClient();
+		
+		PayrollDashboardPage.VerifyData verify= new PayrollDashboardPage.VerifyData(driver);
+		pages.PayrollRun payroll= new pages.PayrollRun (driver);
+        payroll.Run_Payroll();
+        
+		verify.captureDashboardNI("Monthly");
+		utilities.ChangeWindow.Switchwindow(1, driver);
+		agentpage.clickPayroll();
+		agentpage.clickRunPayroll();
+		agentpage.searchCompanyName();
+		agentpage.clickSearchButton();
+		agentpage.clickFirstRowChevron();
+
+		verify.verifyCapturedData("(//*[@class='table table-head-bg'])/tbody/tr[3]","(//*[@class='table table-head-bg'])/tbody/tr[3]/td[5]","(//*[@class='table table-head-bg'])/tbody/tr[3]/td[7]");
+
+	}
+
+
+@Test(priority=6, dependsOnMethods = "TC01_validateTaxPayment")
+public void TC06validatePension() throws Exception {
+
+	sTestCaseID = "TC002";
+	Sheet = "calculationsAcrossReports";
+	data = ExcelData.toReadExcelData(sTestCaseID, Sheet);
+
+	pages.loginpage4  loginpage = new pages.loginpage4(driver);
+	loginpage.GoToUrl();	
+	loginpage.AssertUrl();
+	loginpage.Enter_EnterUsername(data[1]);
+	loginpage.Enter_Enterpassword(data[2]);
+	loginpage.Click_LoginButton();
+
+	pages.agentpage agentpage = new pages.agentpage(driver);
+	agentpage.Enter_SearchAgentName(data[3]);
+	agentpage.Click_ClickSearch();
+	agentpage.Click_ClickAgent();
+	
+	pages.OpenClient OpenClient = new pages.OpenClient(driver);
+
+	OpenClient.Click_ClientsClick();
+	OpenClient.Enter_EnterClientName2();
+	OpenClient.Click_ClickSearch();
+	OpenClient.Click_ClickClient();
+	
+	PayrollDashboardPage.VerifyData verify= new PayrollDashboardPage.VerifyData(driver);
+	pages.PayrollRun payroll= new pages.PayrollRun (driver);
+    payroll.Run_Payroll();
+    
+	verify.capturePension("Monthly", "QUALIFYING","RAS");		
+	utilities.ChangeWindow.Switchwindow(1, driver);
+	agentpage.clickPayroll();
+	agentpage.clickRunPayroll();
+	agentpage.searchCompanyName();
+	agentpage.clickSearchButton();
+	agentpage.clickFirstRowChevron();
+	verify.verifyCapturedPension("(//*[@class='table table-head-bg'])/tbody/tr[3]","(//*[@class='table table-head-bg'])/tbody/tr[3]/td[6]","(//*[@class='table table-head-bg'])/tbody/tr[3]/td[8]");
+
+
+}
+
 }

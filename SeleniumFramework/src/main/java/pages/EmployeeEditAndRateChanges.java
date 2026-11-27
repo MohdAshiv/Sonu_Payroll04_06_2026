@@ -1,12 +1,17 @@
 package pages;
 
+import java.time.Duration;
+
 import org.apache.commons.lang3.RandomStringUtils;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.Reporter;
 import org.testng.asserts.SoftAssert;
@@ -1473,6 +1478,26 @@ public class EmployeeEditAndRateChanges extends BasePage {
 	}
 	 
 	 
+	 public void click3DotDeletBtn() throws InterruptedException
+		{
+	        
+			WebElement elem = getWebElement(By.xpath("//*[@id=\"liempdelete\"]/a"));
+
+			if (elem == null) {
+	    		ExtentReportManager.failStepWithScreenshot(m_Driver, "clickDeletBtn", "clickDeletBtn failed. Unable to locate object: " + deletBtnElem.toString());
+
+				Assert.fail("Unable to locate object: " + deletBtnElem.toString());
+	        }
+			Thread.sleep(1000);
+			jsExec.executeScript("arguments[0].click();",elem);
+		
+			Thread.sleep(5000);
+			ExtentReportManager.passStep(m_Driver, "clickDeletBtn");
+			
+			Reporter.log("clickDeletBtn");
+	}
+	 
+	 
 	 public void enterLeavingDate(String data) throws InterruptedException
 		{
 	        
@@ -1775,25 +1800,40 @@ public class EmployeeEditAndRateChanges extends BasePage {
 	 
 	 
 	 
-	 public void clickAutoEnrolment() throws Exception
-	 {
-	    
+	 public void clickAutoEnrolment() throws Exception {
 
-	    	WebElement elem = getWebElement(autoEnrolement);
-			if (elem == null) {
-	    		ExtentReportManager.failStepWithScreenshot(m_Driver, "clickAutoEnrolment", "clickAutoEnrolment failed. Unable to locate object: " + autoEnrolement.toString());
+		    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(15));
 
-				Assert.fail("Unable to locate object: " + autoEnrolement.toString());
-	        }
-            
-		    elem.click();
-		    Thread.sleep(2000);
-		 
-			ExtentReportManager.passStep(m_Driver, "clickAutoEnrolment");
-		
-			  Reporter.log("click clickAutoEnrolment");
-	    }
-	 
+		    try {
+		        WebElement elem = wait.until(
+		            ExpectedConditions.presenceOfElementLocated(autoEnrolement)
+		        );
+
+		        // Scroll the element to the center of the viewport
+		        ((JavascriptExecutor) m_Driver).executeScript(
+		            "arguments[0].scrollIntoView({block: 'center', inline: 'center'});",
+		            elem
+		        );
+
+		        // Wait until Selenium considers it clickable
+		        wait.until(ExpectedConditions.elementToBeClickable(elem));
+
+		        elem.click();
+
+		        ExtentReportManager.passStep(m_Driver, "clickAutoEnrolment");
+		        Reporter.log("click clickAutoEnrolment");
+
+		    } catch (Exception e) {
+
+		        ExtentReportManager.failStepWithScreenshot(
+		            m_Driver,
+		            "clickAutoEnrolment",
+		            "clickAutoEnrolment failed: " + e.getMessage()
+		        );
+
+		        Assert.fail("Unable to click Auto Enrolment: " + e.getMessage(), e);
+		    }
+		}	 
 	 
 	  public void selectTaxYear(String Value) throws Exception
 	  	{

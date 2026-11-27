@@ -491,17 +491,40 @@ public void selectRequiredEmployeesAndUntickRest(int employeeCount) {
 	    Reporter.log("Click Run Payroll");
 	}
 	
-	public void runPayroll() throws InterruptedException
-	{
-		
-		ClosePopup.ValidateAndPopUp(m_Driver);
+	public void runPayroll() throws InterruptedException {
 
-	    WebElement elem = m_Driver.findElement(By.xpath("//*[@id='ctl00_ctl00_ParentContent_cPHFilter_btnRunPayroll']"));
-	    
+	    ClosePopup.ValidateAndPopUp(m_Driver);
+
+	    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(30));
+
+	    By runPayrollButton = By.id(
+	        "ctl00_ctl00_ParentContent_cPHFilter_btnRunPayroll"
+	    );
+
+	    By totalCount = By.xpath("//*[@id='lblTotalCount']");
+
+	    // Wait for Run Payroll button
+	    WebElement elem = wait.until(
+	        ExpectedConditions.elementToBeClickable(runPayrollButton)
+	    );
+
 	    elem.click();
-	    Thread.sleep(5000);
-	    
+
 	    Reporter.log("Click Run Payroll");
+
+	    // Wait until lblTotalCount is visible
+	    wait.until(
+	        ExpectedConditions.visibilityOfElementLocated(totalCount)
+	    );
+
+	    // Wait until lblTotalCount has some value
+	    wait.until(driver -> {
+	        WebElement countElement = driver.findElement(totalCount);
+	        return !countElement.getText().trim().isEmpty();
+	    });
+
+	    Reporter.log("Payroll data loaded. Total Count: " +
+	                 m_Driver.findElement(totalCount).getText());
 	}
 	
 	public void selectPreviousPayrollPeriod() {
@@ -1071,26 +1094,90 @@ public void selectRequiredEmployeesAndUntickRest(int employeeCount) {
 			    System.out.println("Click Run Payroll : "+i);
 		}
 	}
-	 public void selectType(String Value) throws Exception
-	 {
-	    
-
-	    	WebElement elem = getWebElement(sendPayslip);
-			if (elem == null) {
-	    		ExtentReportManager.failStepWithScreenshot(m_Driver, "selectType", "selectType failed. Unable to locate object: " + sendPayslip.toString());
-
-				Assert.fail("Unable to locate object: " + sendPayslip.toString());
-	        }
-
-			elem.sendKeys(Value);
-			
-			Thread.sleep(5000);
-			
-			ExtentReportManager.passStep(m_Driver, "selectType");
-		
-			   Reporter.log("selectType"+Value);
-	    }
+//	 public void selectType(String Value) throws Exception
+//	 {
+//	    
+//
+//	    	WebElement elem = getWebElement(sendPayslip);
+//			if (elem == null) {
+//	    		ExtentReportManager.failStepWithScreenshot(m_Driver, "selectType", "selectType failed. Unable to locate object: " + sendPayslip.toString());
+//
+//				Assert.fail("Unable to locate object: " + sendPayslip.toString());
+//	        }
+//
+//			elem.sendKeys(Value);
+//			
+//			Thread.sleep(5000);
+//			
+//			ExtentReportManager.passStep(m_Driver, "selectType");
+//		
+//			   Reporter.log("selectType"+Value);
+//	    }
 	 
+	public void selectType(String Value) throws Exception {
+
+	    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(15));
+
+	    try {
+	        // Select2 dropdown locator
+	        By dropdown = By.cssSelector(
+	            "span.select2-selection[aria-labelledby='select2-ctl00_ctl00_ParentContent_cPH_ddlPaySlipTemplate-container']"
+	        );
+
+	        // Wait until dropdown is clickable
+	        WebElement elem = wait.until(
+	            ExpectedConditions.elementToBeClickable(dropdown)
+	        );
+
+	        elem.click();
+
+	        // Wait for the required visible option
+	        By option = By.xpath(
+	            "//li[contains(@class,'select2-results__option') and normalize-space(.)="
+	            + xpathLiteral(Value) + "]"
+	        );
+
+	        WebElement optionElement = wait.until(
+	            ExpectedConditions.elementToBeClickable(option)
+	        );
+
+	        optionElement.click();
+
+	        // Verify selected value
+	        wait.until(ExpectedConditions.textToBePresentInElementLocated(
+	            By.id("select2-ctl00_ctl00_ParentContent_cPH_ddlPaySlipTemplate-container"),
+	            Value
+	        ));
+
+	        ExtentReportManager.passStep(m_Driver, "selectType");
+	        Reporter.log("Selected Send Payslips option: " + Value);
+
+	    } catch (Exception e) {
+
+	        ExtentReportManager.failStepWithScreenshot(
+	            m_Driver,
+	            "selectType",
+	            "Failed to select Send Payslips option: " + Value
+	                + ". Error: " + e.getMessage()
+	        );
+
+	        Assert.fail("Unable to select Send Payslips option: " + Value, e);
+	    }
+	}
+
+	// Handles option text containing apostrophes, e.g. "Don't Send"
+	private String xpathLiteral(String value) {
+	    if (!value.contains("'")) {
+	        return "'" + value + "'";
+	    }
+
+	    if (!value.contains("\"")) {
+	        return "\"" + value + "\"";
+	    }
+
+	    String[] parts = value.split("'", -1);
+	    return "concat('" + String.join("', \"'\", '", parts) + "')";
+	}
 	 
 	 public void Click_SendBtnEmployee () throws InterruptedException
 		{

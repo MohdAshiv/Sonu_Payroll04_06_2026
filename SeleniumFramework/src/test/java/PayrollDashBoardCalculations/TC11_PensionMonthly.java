@@ -204,7 +204,7 @@ public class TC11_PensionMonthly extends TestBase {
 		
 		pages.OpenClient OpenClient = new pages.OpenClient(driver);		
 		OpenClient.Click_ClientsClick();
-		OpenClient.Enter_EnterClientName2();
+		OpenClient.Enter_EnterClientName("eEpgnPACU");
 		OpenClient.Click_ClickSearch();
 		OpenClient.Click_ClickClient();		
 

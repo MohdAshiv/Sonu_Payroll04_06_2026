@@ -167,7 +167,7 @@ public void TC02validateTotalRecordAfterTick() throws Exception {
 	
 	pages.OpenClient OpenClient = new pages.OpenClient(driver);		
 	OpenClient.Click_ClientsClick();
-	OpenClient.Enter_EnterClientName2();
+	OpenClient.Enter_EnterClientName("vYJISOCsB");
 	OpenClient.Click_ClickSearch();
 	OpenClient.Click_ClickClient();		
 

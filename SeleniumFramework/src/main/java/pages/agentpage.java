@@ -562,6 +562,29 @@ System.err.println(statusCode);
 	    Reporter.log("searchCompanyName completed", true);
 	}
 	
+	public void searchRtiCompanyName() throws Exception
+	{
+	    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(10));
+
+	    // Step 1: Get company name from CreateClient (static, no new object)
+	    String data = pages.CreateClient.client;
+
+	    // Step 2: Fail fast if value was never set
+	    if (data == null || data.isEmpty()) {
+	        throw new IllegalStateException("CreateClient.client is null - client creation step did not set it");
+	    }
+
+	    // Step 3: Wait for the input and clear old text
+	    WebElement elem = wait.until(
+	            ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@id=\"ctl00_ctl00_ParentContent_cPHFilter_txtCompanyName\"]")));
+	    elem.clear();
+
+	    // Step 4: Type the company name
+	    elem.sendKeys(data);
+	    Reporter.log("Typed company name: " + data, true);
+
+	}
+	
 	public void searchCompanyName1(String data) throws Exception
 	{
 	    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(10));
@@ -590,6 +613,35 @@ System.err.println(statusCode);
 	    Reporter.log("searchCompanyName completed", true);
 	}
 	public void clickSearchButton() throws Exception {
+	    // Step 1: Wait until the Search button is clickable
+	    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(30));
+	    WebElement btnSearch = wait.until(
+	            ExpectedConditions.elementToBeClickable(By.xpath("//*[@id='btnSearch']")));
+
+	    try {
+	        // Step 2: Normal click
+	        btnSearch.click();
+	    } catch (ElementClickInterceptedException e) {
+	        // Step 3: Fallback to JS click if another element overlays the button
+	        ((JavascriptExecutor) m_Driver).executeScript("arguments[0].click();", btnSearch);
+	    }
+
+	    // Step 4: Wait for the page to reload (old button goes stale). If the page does not reload (AJAX), ignore
+	    try {
+	        new WebDriverWait(m_Driver, Duration.ofSeconds(30))
+	                .until(ExpectedConditions.stalenessOf(btnSearch));
+	    } catch (TimeoutException e) {
+	        Reporter.log("Page did not reload, continuing with readyState wait", true);
+	    }
+
+	    // Step 5: Wait until the page is fully loaded
+	    new WebDriverWait(m_Driver, Duration.ofSeconds(30)).until(d ->
+	            ((JavascriptExecutor) d).executeScript("return document.readyState").equals("complete"));
+
+	    Reporter.log("Clicked on Search button and page loaded", true);
+	}
+	
+	public void clickUpdateBtn() throws Exception {
 	    // Step 1: Wait until the Search button is clickable
 	    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(30));
 	    WebElement btnSearch = wait.until(
@@ -1258,6 +1310,41 @@ public void clickSubmitPensionCotribution() throws Exception
 
 
 
+public void clickSearchSubmitPensionCotribution() throws Exception
+{
+    
+	WebElement elem = getWebElement(By.xpath("//*[@id='btnSearch']"));
+
+
+	elem.click();
+	Thread.sleep(3000);          	
+
+	ExtentReportManager.passStep(m_Driver, "clickSubmitPensionCotribution");
+
+	
+	Reporter.log("clickSearchSubmitPensionCotribution");
+
+}
+
+
+
+public void enterCompanyNamePensionCotribution() throws Exception
+{
+    
+	WebElement elem = getWebElement(By.xpath("//*[@id=\"ctl00_ctl00_ParentContent_cPHFilter_txtCompanyName\"]"));
+    String data = pages.CreateClient.client;
+
+
+	elem.sendKeys(data);
+	Thread.sleep(3000);          	
+
+	ExtentReportManager.passStep(m_Driver, "clickSubmitPensionCotribution");
+
+	
+	Reporter.log("clickSearchSubmitPensionCotribution");
+
+}
+
 public void clickSubmitPensionCotributionSubmitBtn() throws Exception
 {
     
@@ -1444,6 +1531,12 @@ public void clickSubmitPensionCotributionCompany() throws Exception
 
 }
 
+public void clickFirstRowChevron() {
+    WebElement chevron = m_Driver.findElement(
+        By.xpath("(//table[@id='tblReportData']//tbody/tr[@class='trsd'])[1]//i[contains(@class,'fa-chevron-down')]")
+    );
+    chevron.click();
+}
 
 
 }

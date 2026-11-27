@@ -3,6 +3,7 @@ package PayrollDashboardPage;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -10,13 +11,20 @@ import java.math.RoundingMode;
 import java.net.URL;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.log4j.helpers.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -3658,21 +3666,43 @@ public void selectRequiredEmployeesAndUntickRest(int employeeCount) {
 
     Reporter.log("Selection verification completed successfully.", true);
 }
+public void verifyTotalRecordDashboard(String expectedText) {
 
+    WebDriverWait wait = new WebDriverWait(
+        m_Driver, Duration.ofSeconds(20)
+    );
 
-public void verifyTotalRecordDashboard(String expectedText) throws InterruptedException {
-   
-        WebElement el = m_Driver.findElement(
-            By.xpath("(//*[contains(text(),'Total Record')])[2]"));
-        String text = el.getText().replaceAll("[^0-9]", "").trim();
-        
-        assertEquals(text, expectedText);
-        Reporter.log("Selection verification completed successfully.", true);
+    try {
+        By totalRecord = By.xpath(
+            "(//*[contains(text(),'Total Record')])[2]"
+        );
 
-        
+        // Wait until the element is visible
+        WebElement el = wait.until(
+            ExpectedConditions.visibilityOfElementLocated(totalRecord)
+        );
+
+        String text = el.getText()
+                     .replaceAll("[^0-9]", "")
+                     .trim();
+
+        Assert.assertEquals(
+            text,
+            expectedText,
+            "Total Record count does not match"
+        );
+
+        Reporter.log(
+            "Selection verification completed successfully. Count: " + text,
+            true
+        );
+
+    } catch (Exception e) {
+        Assert.fail(
+            "Total Record verification failed: " + e.getMessage(), e
+        );
     }
-
-
+}
 public void verifyEmailWarning(String expectedText) throws InterruptedException {
    
         WebElement el = m_Driver.findElement(
@@ -5352,7 +5382,323 @@ public void verifyTotalCost(String rowXpath, String totalCostXpath) {
 
     Reporter.log("Total Cost Verification Completed Successfully.", true);
 }
+public void verifyNIFromPDF(String fileNameContains) throws IOException {
 
+    String folderPath =
+            "D:\\SonuPayrollClone\\Sonu_Payroll04_06_2026"
+          + "\\SeleniumFramework\\SonuPDF\\File";
+
+    File folder = new File(folderPath);
+
+    File[] files = folder.listFiles(
+            (dir, name) -> name.toLowerCase().endsWith(".pdf")
+                    && name.toLowerCase().contains(
+                            fileNameContains.toLowerCase())
+    );
+
+    Assert.assertNotNull(files, "Unable to access PDF folder");
+
+    Assert.assertTrue(files.length > 0,
+            "No PDF found containing: " + fileNameContains);
+
+    File pdfFile = files[0];
+
+    String pdfText;
+
+    try (PDDocument document = PDDocument.load(pdfFile)) {
+        pdfText = new PDFTextStripper().getText(document);
+    }
+
+    String normalizedText = pdfText
+            .replace('\u00A0', ' ')
+            .replaceAll("\\s+", " ");
+
+    
+    System.err.println(normalizedText);
+    System.out.println("\n================================================");
+    System.out.println("       DASHBOARD vs PDF NI VERIFICATION");
+    System.out.println("================================================");
+    System.out.println("PDF File       : " + pdfFile.getName());
+    System.out.println("PDF Full Path  : " + pdfFile.getAbsolutePath());
+
+    Assert.assertFalse(expectedEmployeeNI.isEmpty(),
+            "Dashboard Employee NI list is empty");
+
+    Assert.assertFalse(expectedEmployerNI.isEmpty(),
+            "Dashboard Employer NI list is empty");
+
+    // Employee NI verification
+    System.out.println("\n--------------- EMPLOYEE NI --------------------");
+    System.out.println("Dashboard Expected Values: " + expectedEmployeeNI);
+
+    boolean employeeMatch = false;
+
+    for (Double expected : expectedEmployeeNI) {
+
+        String amount = String.format("%,.2f", expected);
+        boolean foundInPDF = normalizedText.contains(amount);
+
+        System.out.printf(
+                "Expected: £%,.2f | PDF Contains: %s%n",
+                expected, foundInPDF
+        );
+
+        if (foundInPDF) {
+            employeeMatch = true;
+        }
+    }
+
+    // Employer NI verification
+    System.out.println("\n--------------- EMPLOYER NI --------------------");
+    System.out.println("Dashboard Expected Values: " + expectedEmployerNI);
+
+    boolean employerMatch = false;
+
+    for (Double expected : expectedEmployerNI) {
+
+        String amount = String.format("%,.2f", expected);
+        boolean foundInPDF = normalizedText.contains(amount);
+
+        System.out.printf(
+                "Expected: £%,.2f | PDF Contains: %s%n",
+                expected, foundInPDF
+        );
+
+        if (foundInPDF) {
+            employerMatch = true;
+        }
+    }
+
+    System.out.println("\n---------------- FINAL RESULT ------------------");
+    System.out.println("Employee NI Match: " + employeeMatch);
+    System.out.println("Employer NI Match: " + employerMatch);
+
+    Assert.assertTrue(employeeMatch,
+            "No Dashboard Employee NI value found in PDF");
+
+    Assert.assertTrue(employerMatch,
+            "No Dashboard Employer NI value found in PDF");
+
+    System.out.println("FINAL STATUS: PASS");
+    System.out.println("================================================\n");
+}
+
+
+
+public void verifyNIFromPDF1(String fileNameContains) throws IOException {
+
+    String folderPath =
+            "D:\\SonuPayrollClone\\Sonu_Payroll04_06_2026"
+          + "\\SeleniumFramework\\SonuPDF\\File";
+
+    File folder = new File(folderPath);
+
+    File[] files = folder.listFiles(
+            (dir, name) -> name.toLowerCase().endsWith(".pdf")
+                    && name.toLowerCase().contains(
+                            fileNameContains.toLowerCase())
+    );
+
+    Assert.assertNotNull(files, "Unable to access PDF folder");
+
+    Assert.assertTrue(files.length > 0,
+            "No PDF found containing: " + fileNameContains);
+
+    File pdfFile = files[0];
+
+    String pdfText;
+
+    try (PDDocument document = PDDocument.load(pdfFile)) {
+        pdfText = new PDFTextStripper().getText(document);
+    }
+
+    String normalizedText = pdfText
+            .replace('\u00A0', ' ')
+            .replace('\u202F', ' ')
+            .replace('\u2212', '-')
+            .replaceAll("\\s+", " ")
+            .replace("£", "")
+            .replace(",", "")
+            .replaceAll("\\s+", "")
+            .trim();
+
+    System.out.println("\n================================================");
+    System.out.println("   DASHBOARD vs PDF PAYROLL VERIFICATION");
+    System.out.println("================================================");
+    System.out.println("PDF File      : " + pdfFile.getName());
+    System.out.println("PDF Full Path : " + pdfFile.getAbsolutePath());
+
+    boolean incomeTaxMatch = verifyListInPDF(
+            "INCOME TAX", expectedIncomeTax, normalizedText);
+
+    boolean employeeNIMatch = verifyListInPDF(
+            "EMPLOYEE NI", expectedEmployeeNI, normalizedText);
+
+    boolean employerNIMatch = verifyListInPDF(
+            "EMPLOYER NI", expectedEmployerNI, normalizedText);
+
+    boolean employeePensionMatch = verifyListInPDF(
+            "EMPLOYEE PENSION", expectedEEPension, normalizedText);
+
+    boolean employerPensionMatch = verifyListInPDF(
+            "EMPLOYER PENSION", expectedERPension, normalizedText);
+
+    boolean netPayMatch = verifyListInPDF(
+            "NET PAY", expectedNetPay, normalizedText);
+
+    System.out.println("\n---------------- FINAL RESULT ------------------");
+    System.out.println("Income Tax Match       : " + incomeTaxMatch);
+    System.out.println("Employee NI Match      : " + employeeNIMatch);
+    System.out.println("Employer NI Match      : " + employerNIMatch);
+    System.out.println("Employee Pension Match : " + employeePensionMatch);
+    System.out.println("Employer Pension Match : " + employerPensionMatch);
+    System.out.println("Net Pay Match          : " + netPayMatch);
+
+    boolean allMatched =
+            incomeTaxMatch
+            && employeeNIMatch
+            && employerNIMatch
+            && employeePensionMatch
+            && employerPensionMatch
+            && netPayMatch;
+
+    System.out.println("------------------------------------------------");
+    System.out.println("OVERALL PAYROLL MATCH : " + allMatched);
+
+    Assert.assertTrue(allMatched,
+            "One or more payroll values were not found in PDF");
+
+    System.out.println("FINAL STATUS: PASS");
+    System.out.println("================================================\n");
+}
+
+private boolean verifyListInPDF(
+        String component,
+        List<Double> expectedValues,
+        String normalizedText) {
+
+    System.out.println("\n--------------- " + component + " ----------------");
+
+    if (expectedValues == null || expectedValues.isEmpty()) {
+        System.out.println("No expected values captured: FAIL");
+        return false;
+    }
+
+    System.out.println("Dashboard Expected Values: " + expectedValues);
+
+    boolean allMatched = true;
+
+    for (Double expected : expectedValues) {
+
+        if (expected == null) {
+            System.out.println("Expected value is null: FAIL");
+            allMatched = false;
+            continue;
+        }
+
+        String amount = String.format(
+                java.util.Locale.UK, "%.2f", expected);
+
+        boolean foundInPDF = normalizedText.contains(amount);
+
+        System.out.printf(
+                "Expected: £%,.2f | PDF Contains: %s%n",
+                expected, foundInPDF);
+
+        if (!foundInPDF) {
+            allMatched = false;
+        }
+    }
+
+    System.out.println("Component Match: " + allMatched);
+
+    return allMatched;
+}
+
+
+public void deleteAllPDFFiles() {
+
+    String folderPath =
+            "D:\\SonuPayrollClone\\Sonu_Payroll04_06_2026"
+          + "\\SeleniumFramework\\SonuPDF\\File";
+
+    File folder = new File(folderPath);
+
+    if (!folder.exists() || !folder.isDirectory()) {
+        System.out.println("Folder not found: " + folderPath);
+        return;
+    }
+
+    File[] files = folder.listFiles(
+            (dir, name) -> name.toLowerCase().endsWith(".pdf")
+    );
+
+    if (files == null || files.length == 0) {
+        System.out.println("No PDF files found.");
+        return;
+    }
+
+    for (File file : files) {
+        if (file.delete()) {
+            System.out.println("Deleted: " + file.getName());
+        } else {
+            System.out.println("Failed to delete: " + file.getName());
+        }
+    }
+}
+
+public void clickPDFAndWaitForDownload() throws InterruptedException {
+
+    String downloadPath =
+            "D:\\SonuPayrollClone\\Sonu_Payroll04_06_2026"
+          + "\\SeleniumFramework\\SonuPDF\\File";
+
+    WebDriverWait wait = new WebDriverWait(m_Driver, Duration.ofSeconds(30));
+
+    // PDF icon locate karo
+    By pdfIcon = By.xpath("//*[@id='tblReportData']/tbody/tr/td[12]/a");
+
+    // Existing PDFs ka count aur latest state record karo
+    File folder = new File(downloadPath);
+
+    if (!folder.exists()) {
+        folder.mkdirs();
+    }
+
+    Set<String> existingFiles = Arrays.stream(
+                    Objects.requireNonNull(folder.listFiles()))
+            .map(File::getName)
+            .collect(Collectors.toSet());
+
+    // PDF icon click karo
+    wait.until(ExpectedConditions.elementToBeClickable(pdfIcon)).click();
+
+    // Download complete hone tak wait karo
+    boolean downloaded = wait.until(driver -> {
+        File[] files = folder.listFiles();
+
+        if (files == null) {
+            return false;
+        }
+
+        boolean downloading = Arrays.stream(files)
+                .anyMatch(f -> f.getName().endsWith(".crdownload")
+                        || f.getName().endsWith(".part")
+                        || f.getName().endsWith(".tmp"));
+
+        boolean newPdfExists = Arrays.stream(files)
+                .anyMatch(f -> f.isFile()
+                        && f.getName().toLowerCase().endsWith(".pdf")
+                        && !existingFiles.contains(f.getName())
+                        && f.length() > 0);
+
+        return newPdfExists && !downloading;
+    });
+
+    Assert.assertTrue(downloaded, "PDF download did not complete within 30 seconds.");
+
+    System.out.println("PDF downloaded successfully.");
+}
 	  public void assertAll()
 	  {
 		soft.assertAll();

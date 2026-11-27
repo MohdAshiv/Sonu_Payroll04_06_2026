@@ -458,19 +458,23 @@ int tableSize=m_Driver.findElements(By.xpath("//*[@id='ctl00_ctl00_ParentContent
 	public void selectFrequency(String value) throws Exception
 	{
         
-		WebElement elem = getWebElement(selectPension);
+		WebElement elem = getWebElement(By.xpath("//*[@id=\"ctl00_ctl00_ParentContent_divMainContent\"]/header/h2/ul/li[2]/a"));
 
-		if (elem == null) {
-    		ExtentReportManager.failStepWithScreenshot(m_Driver, "selectPension", "selectPension failed. Unable to locate object: " + selectPension.toString());
-
-
-			Assert.fail("Unable to locate object: " + selectPension.toString());
-        }
-
-		 Select sel = new Select(elem);
-		 sel.selectByVisibleText(value);
-		 
-		Thread.sleep(3000);
+		
+		elem.click();
+		
+		Thread.sleep(5000);
+//		if (elem == null) {
+//    		ExtentReportManager.failStepWithScreenshot(m_Driver, "selectPension", "selectPension failed. Unable to locate object: " + selectPension.toString());
+//
+//
+//			Assert.fail("Unable to locate object: " + selectPension.toString());
+//        }
+//
+//		 Select sel = new Select(elem);
+//		 sel.selectByVisibleText(value);
+//		 
+	//	Thread.sleep(3000);
 
 		ExtentReportManager.passStep(m_Driver, "selectPension");
 		Reporter.log("selectPension");
